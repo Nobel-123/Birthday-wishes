@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Birthday Wishes</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#16002b,#4b126b,#bd408c);color:white;overflow:hidden;text-align:center}
+.container{width:90%;max-width:430px;padding:35px 25px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:25px;backdrop-filter:blur(15px);box-shadow:0 0 35px rgba(255,100,200,.3);z-index:2}
+h1{color:#ffb6e6;margin-bottom:12px;font-size:28px}
+p{margin-bottom:20px;color:#ffe6f7;line-height:1.7}
+input{width:100%;padding:14px;margin:10px 0;border:0;outline:0;border-radius:12px;font-size:16px}
+button{width:100%;padding:14px;margin-top:15px;background:linear-gradient(45deg,#ff4fa3,#ff9bd5);color:white;border:0;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+button:hover{transform:scale(1.03)}
+#result{display:none;margin-top:25px;animation:fadeIn 1.5s ease}
+#result h2{color:#ffcae9;margin-bottom:15px;font-size:27px}
+.emoji{font-size:55px;margin:15px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.balloon{position:absolute;bottom:-100px;font-size:35px;animation:float 7s linear infinite;z-index:1;pointer-events:none}
+@keyframes float{to{transform:translateY(-120vh) rotate(25deg)}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>💖 Special Wishes 💖</h1>
+  <p>Enter your details to discover your surprise!</p>
+  <div id="form">
+    <input type="text" id="name" placeholder="Enter Your Name" autocomplete="name">
+    <input type="date" id="dob" aria-label="Date of birth">
+    <button type="button" onclick="checkBirthday()">🎁 Submit &amp; Surprise</button>
+  </div>
+  <div id="result" aria-live="polite">
+    <div class="emoji" id="emoji">🎂</div>
+    <h2 id="heading"></h2>
+    <p id="message"></p>
+    <button type="button" onclick="location.reload()">🔄 Go Back</button>
+  </div>
+</div>
+<script>
+function speak(text){
+  if("speechSynthesis" in window){
+    window.speechSynthesis.cancel();
+    const speech=new SpeechSynthesisUtterance(text);
+    speech.lang="en-US";speech.rate=.9;speech.pitch=1.2;
+    window.speechSynthesis.speak(speech);
+  }
+}
+function escapeHTML(text){
+  return text.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function checkBirthday(){
+  const name=document.getElementById("name").value.trim();
+  const dob=document.getElementById("dob").value;
+  if(!name||!dob){alert("Please enter your name and date of birth!");return;}
+  const birthDate=new Date(dob+"T00:00:00");
+  const today=new Date();
+  if(Number.isNaN(birthDate.getTime())||birthDate>today){alert("Please enter a valid date of birth!");return;}
+  const isBirthday=birthDate.getDate()===today.getDate()&&birthDate.getMonth()===today.getMonth();
+  document.getElementById("form").style.display="none";
+  document.getElementById("result").style.display="block";
+  if(isBirthday){
+    document.getElementById("emoji").textContent="🎂🎉🎈";
+    document.getElementById("heading").innerHTML="Happy Birthday "+escapeHTML(name)+"! ❤️";
+    document.getElementById("message").textContent="Wishing you a wonderful day filled with happiness and beautiful memories. May you always enjoy good health, happiness, and continued success. Best wishes! 😊";
+    speak("Happy Birthday "+name+"! Wishing you a wonderful day filled with happiness and beautiful memories. May you always enjoy good health, happiness, and continued success. Best wishes!");
+    createBalloons();
+  }else{
+    document.getElementById("emoji").textContent="🌸✨";
+    document.getElementById("heading").innerHTML="Welcome to Login, "+escapeHTML(name)+"!";
+    document.getElementById("message").textContent="Welcome! Your birthday is not today. We are happy to have you here. Enjoy your experience! 💜";
+    speak("Welcome to Login. Hello "+name+"! We are happy to have you here.");
+  }
+}
+function createBalloons(){
+  const emojis=["🎈","🎉","💖","✨","🎊"];
+  for(let i=0;i<20;i++){
+    const balloon=document.createElement("div");
+    balloon.className="balloon";
+    balloon.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    balloon.style.left=Math.random()*100+"vw";
+    balloon.style.animationDelay=Math.random()*5+"s";
+    document.body.appendChild(balloon);
+  }
+}
+</script>
+</body>
+</html>
